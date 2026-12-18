@@ -66,7 +66,11 @@
   .year-line span{display:block;height:100%;background:var(--azul);}
   .year-pct{font-size:20px;font-weight:800;color:var(--azul);}
   .proj-note{font-size:12px;color:var(--pausa);background:var(--pausa-bg);padding:7px 10px;border-radius:8px;}
-  .year-toggle{margin-left:auto;display:flex;align-items:center;gap:10px;}
+  .topbar{display:grid !important;grid-template-columns:1fr auto 1fr;}
+  .brand{display:flex;align-items:center;gap:16px;}
+  .year-toggle{justify-self:center;display:flex;align-items:center;gap:10px;}
+  .home-btn{border:none;background:#FF7A1A;color:#fff;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:700;padding:9px 16px;border-radius:9px;cursor:pointer;}
+  .home-btn:hover{background:#e86a10;}
   .year-toggle .yt-label{font-size:12px;opacity:.8;font-weight:600;}
   .yt-group{display:flex;background:rgba(255,255,255,.14);border-radius:10px;padding:3px;}
   .yt-btn{border:none;background:transparent;color:#fff;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:700;padding:7px 16px;border-radius:8px;cursor:pointer;opacity:.85;}
@@ -79,12 +83,18 @@
 </head>
 <body>
 <div class="topbar">
-  <div class="logo">C</div>
-  <div>
-    <h1>Portal de Proyectos</h1>
-    <div class="sub">Cemaco Guatemala · Responsable: Erick Lopez</div>
+  <div class="brand">
+    <div class="logo">C</div>
+    <div>
+      <h1>Portal de Proyectos</h1>
+      <div class="sub">Cemaco Guatemala · Responsable: Erick Lopez</div>
+    </div>
   </div>
-  <div class="year-toggle"><span class="yt-label">Año</span><div class="yt-group" id="year-toggle"></div></div>
+  <div class="year-toggle">
+    <button class="home-btn" id="home-btn" title="Ir al año en curso">⌂ Inicio</button>
+    <span class="yt-label">Año</span><div class="yt-group" id="year-toggle"></div>
+  </div>
+  <div></div>
 </div>
 
 <div class="container">
@@ -131,9 +141,11 @@ const avgOf = list => list.length ? Math.round(list.reduce((a,p)=>a+(p.pct===nul
 
 const estColors = {Completado:"#1BA85D","En Proceso":"#C8970A","En Pausa":"#4B5BB8",Pendiente:"#C8C6BF"};
 let activeFilter = "Todos";
-let activeYear = String(years[0]);
+const currentYear = String(years.includes(new Date().getFullYear()) ? new Date().getFullYear() : years[0]);
+let activeYear = currentYear;
 try{ const h=location.hash.replace('#',''); if(years.map(String).includes(h)) activeYear=h; }catch(e){}
 let donutChart = null;
+function goHome(){ activeFilter="Todos"; setYear(currentYear); window.scrollTo({top:0,behavior:'smooth'}); }
 function setYear(y){ activeYear=String(y); try{ history.replaceState(null,'','#'+activeYear); }catch(e){} render(); }
 
 function render(){
@@ -208,6 +220,7 @@ function render(){
   }).join('');
 }
 
+document.getElementById('home-btn').onclick = goHome;
 donutChart = new Chart(document.getElementById('donut'), {
   type: 'doughnut',
   data: {
