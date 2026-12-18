@@ -123,9 +123,9 @@
 <script>
 const projects = [
   {num:"13", year:2026, name:"Motor de Planificación: Material de Empaque", estado:"En Proceso", pct:89, dash:"dashboard_motor_empaque.html"},
-  {num:"01", year:2026, name:"Dashboard OTB en Power BI", estado:"En Proceso", pct:100, dash:"dashboard_otb_v2.html"},
   {num:"04", year:2026, name:"Habilitación del Tablero de Elasticidad", estado:"Pendiente", pct:80, dash:"dashboard_elasticidad.html"},
   {num:"11", year:2026, name:"Validación Precios por Volumen SAE", estado:"Pendiente", pct:null, dash:"dashboard_validacion_sae.html", note:"Diagnóstico iniciado"},
+  {num:"01", year:2026, name:"Dashboard OTB en Power BI", estado:"Completado", pct:100, dash:"dashboard_otb_v2.html"},
   {num:"12", year:2026, name:"Configuración MRP: Material de Empaque", estado:"Completado", pct:100, dash:"dashboard_mrp_empaque.html"},
   {num:"10", year:2026, name:"Planificación Empaque Navidad", estado:"Completado", pct:100, dash:"dashboard_empaque_navidad.html"},
   {num:"02", year:2026, name:"Bloqueo de SKUs Descontinuados", estado:"Completado", pct:100, dash:"dashboard_bloqueo_skus.html"},
@@ -136,6 +136,8 @@ const projects = [
   {num:"09", year:2025, name:"Agente de OTB", estado:"Pendiente", pct:null, dash:null, legend:"Depende de otro proyecto (David) para generar la data que se consumirá aquí."},
   {num:"07", year:2025, name:"Liquidaciones", estado:"Completado", pct:100, dash:null}
 ];
+const estadoOrden = {"En Proceso":0, "Completado":1, "En Pausa":2, "Pendiente":3};
+projects.sort((a,b)=>estadoOrden[a.estado]-estadoOrden[b.estado]);
 const years = [...new Set(projects.map(p=>p.year))].sort((a,b)=>b-a);
 const avgOf = list => list.length ? Math.round(list.reduce((a,p)=>a+(p.pct===null?0:p.pct),0)/list.length) : 0;
 
