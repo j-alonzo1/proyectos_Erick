@@ -51,6 +51,8 @@
   .badge{font-size:11px;font-weight:700;padding:4px 10px;border-radius:6px;white-space:nowrap;}
   .badge.Completado{background:var(--verde-bg);color:var(--verde);}
   .badge.Pendiente{background:var(--gris-bg);color:#8A857C;}
+  .badge.Noaplica{background:var(--verde-bg);color:#5F8F74;border:1px dashed #9CCDB2;}
+  .na-note{font-size:12px;color:var(--muted);margin:-6px 0 14px;}
   .resp{font-size:12px;color:var(--muted);background:var(--azul-bg);padding:4px 10px;border-radius:6px;white-space:nowrap;}
   .fase-tag{font-size:11px;color:#fff;background:var(--pausa);padding:3px 9px;border-radius:6px;}
   .miniprog{width:60px;height:6px;background:var(--gris-bg);border-radius:4px;overflow:hidden;}
@@ -63,7 +65,7 @@
   <div class="logo">C</div>
   <div>
     <h1>Dashboard OTB en Power BI</h1>
-    <div class="sub">Pricing & BI · Cemaco Guatemala · Responsable: Erick Lopez</div>
+    <div class="sub">Pricing & BI · Cemaco Guatemala · Año 2026 · Responsable: Erick Lopez</div>
   </div>
   <a class="back-btn" href="portal_erick.html">← Portal</a>
 </div>
@@ -85,8 +87,8 @@
     </div>
     <div class="panel">
       <h2>Alertas activas</h2>
-      <div class="alert">📈 Avance de Fase 1 subió de 88% a 94% (15/16 completadas).</div>
-      <div class="alert">⏳ Pendiente: validar que Ajustes Manuales sea tabla de eventos (no fórmulas).</div>
+      <div class="alert">📈 Avance de Fase 1: 100% (16/16). Antes 94% (15/16).</div>
+      <div class="alert">➖ "Validar que Ajustes Manuales será tabla de eventos" ya no aplica al proyecto; se cuenta como cerrada.</div>
       <div class="alert">✅ 17 tablas desarrolladas para automatizar el ordenamiento de columnas y sus dependencias.</div>
     </div>
   </div>
@@ -111,18 +113,18 @@ const tasks = [
   {name:"Dim_Categoría (catálogo maestro consolidado)", resp:"Jeyson", estado:"Completado", fase:"Fase 1"},
   {name:"Ordenar columnas para saber de qué son dependientes", resp:"Erick", estado:"Completado", fase:"Fase 1"},
   {name:"Cuadre de valores", resp:"Erick", estado:"Completado", fase:"Fase 1"},
-  {name:"Validar que Ajustes Manuales será tabla de eventos (no fórmulas)", resp:"Erick", estado:"Pendiente", fase:"Fase 1"},
+  {name:"Validar que Ajustes Manuales será tabla de eventos (no fórmulas)", resp:"Erick", estado:"No aplica", fase:"Fase 1"},
   {name:"Agregar como tabla de eventos: Compras Marcas", resp:"Erick", estado:"Completado", fase:"Fase 1"},
   {name:"Tablero publicado en BI", resp:"Jeyson / Erick", estado:"Completado", fase:"Fase 1"},
   {name:"VoBo de Jessica del tablero", resp:"Erick", estado:"Completado", fase:"Fase 1"}
 ];
 
-const colors = {Completado:"#1BA85D", "En Proceso":"#C8970A", Pendiente:"#C8C6BF"};
+const colors = {Completado:"#1BA85D", "No aplica":"#1BA85D", "En Proceso":"#C8970A", Pendiente:"#C8C6BF"};
 let activeFilter = "Todos";
 
 function render(){
   const total = tasks.length;
-  const completado = tasks.filter(t=>t.estado==="Completado").length;
+  const completado = tasks.filter(t=>t.estado==="Completado"||t.estado==="No aplica").length;
   const proceso = tasks.filter(t=>t.estado==="En Proceso").length;
   const pendiente = tasks.filter(t=>t.estado==="Pendiente").length;
 
@@ -140,9 +142,9 @@ function render(){
   document.querySelectorAll('.filter-btn').forEach(b=>b.onclick=()=>{activeFilter=b.dataset.f; render();});
   document.querySelectorAll('.card').forEach(c=>c.onclick=()=>{activeFilter=c.dataset.filter==="Todos"?"Todos":c.dataset.filter; render();});
 
-  const shown = activeFilter==="Todos" ? tasks : tasks.filter(t=>t.estado===activeFilter);
+  const shown = activeFilter==="Todos" ? tasks : tasks.filter(t=>t.estado===activeFilter || (activeFilter==="Completado" && t.estado==="No aplica"));
   document.getElementById('task-list').innerHTML = shown.map(t=>{
-    const pct = t.estado==="Completado"?100:(t.estado==="En Proceso"?50:0);
+    const pct = (t.estado==="Completado"||t.estado==="No aplica")?100:(t.estado==="En Proceso"?50:0);
     return `<div class="task">
       <span class="fase-tag">${t.fase}</span>
       <span class="task-name">${t.name}</span>
@@ -161,7 +163,7 @@ new Chart(document.getElementById('donut'), {
   data: {
     labels: ['Completado','En Proceso','Pendiente'],
     datasets: [{
-      data: [tasks.filter(t=>t.estado==="Completado").length, tasks.filter(t=>t.estado==="En Proceso").length, tasks.filter(t=>t.estado==="Pendiente").length],
+      data: [tasks.filter(t=>t.estado==="Completado"||t.estado==="No aplica").length, tasks.filter(t=>t.estado==="En Proceso").length, tasks.filter(t=>t.estado==="Pendiente").length],
       backgroundColor: ['#1BA85D','#C8970A','#C8C6BF'],
       borderWidth: 0
     }]

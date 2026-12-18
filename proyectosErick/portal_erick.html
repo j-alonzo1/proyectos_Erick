@@ -53,6 +53,27 @@
   .view-btn:hover{background:#0c1670;}
   .closed-badge{background:var(--verde-bg);color:var(--verde);font-size:11.5px;font-weight:700;padding:6px 12px;border-radius:8px;text-align:center;}
   .no-dash{font-size:12px;color:var(--muted);font-style:italic;}
+  .year-row{display:flex;align-items:center;gap:10px;font-size:13px;padding:7px 0;}
+  .year-row .yl{font-weight:700;width:70px;}
+  .year-row .yb{flex:1;height:8px;background:var(--gris-bg);border-radius:5px;overflow:hidden;}
+  .year-row .yb span{display:block;height:100%;background:var(--azul);}
+  .year-row .yp{font-weight:800;color:var(--azul);width:44px;text-align:right;}
+  .year-block{margin-bottom:30px;}
+  .year-head{display:flex;align-items:center;gap:14px;margin:0 0 14px;}
+  .year-title{font-size:18px;font-weight:800;color:var(--azul);white-space:nowrap;}
+  .year-meta{font-size:12.5px;color:var(--muted);font-weight:600;white-space:nowrap;}
+  .year-line{flex:1;height:8px;background:var(--gris-bg);border-radius:5px;overflow:hidden;min-width:80px;}
+  .year-line span{display:block;height:100%;background:var(--azul);}
+  .year-pct{font-size:20px;font-weight:800;color:var(--azul);}
+  .proj-note{font-size:12px;color:var(--pausa);background:var(--pausa-bg);padding:7px 10px;border-radius:8px;}
+  .year-toggle{margin-left:auto;display:flex;align-items:center;gap:10px;}
+  .year-toggle .yt-label{font-size:12px;opacity:.8;font-weight:600;}
+  .yt-group{display:flex;background:rgba(255,255,255,.14);border-radius:10px;padding:3px;}
+  .yt-btn{border:none;background:transparent;color:#fff;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:700;padding:7px 16px;border-radius:8px;cursor:pointer;opacity:.85;}
+  .yt-btn:hover{opacity:1;background:rgba(255,255,255,.12);}
+  .yt-btn.active{background:#fff;color:var(--azul);opacity:1;}
+  .year-row{cursor:pointer;border-radius:6px;}
+  .year-row.dim{opacity:.4;}
   footer{text-align:center;padding:24px;color:var(--muted);font-size:12px;}
 </style>
 </head>
@@ -63,60 +84,77 @@
     <h1>Portal de Proyectos</h1>
     <div class="sub">Cemaco Guatemala · Responsable: Erick Lopez</div>
   </div>
+  <div class="year-toggle"><span class="yt-label">Año</span><div class="yt-group" id="year-toggle"></div></div>
 </div>
 
 <div class="container">
   <div class="summary">
     <div class="panel">
-      <h2>Avance general del portal</h2>
+      <h2 id="sum-title">Avance general del portal</h2>
       <div class="big-num" id="avg-pct">0%</div>
-      <div class="big-label">Promedio de avance (12 proyectos)</div>
+      <div class="big-label" id="avg-label">Promedio de avance</div>
       <div class="stat-row"><span><span class="dot" style="background:#1BA85D"></span>Completados</span><span id="s-completado">0</span></div>
       <div class="stat-row"><span><span class="dot" style="background:#C8970A"></span>En proceso</span><span id="s-proceso">0</span></div>
       <div class="stat-row"><span><span class="dot" style="background:#4B5BB8"></span>En pausa</span><span id="s-pausa">0</span></div>
       <div class="stat-row"><span><span class="dot" style="background:#C8C6BF"></span>Pendientes de priorizar</span><span id="s-pendiente">0</span></div>
     </div>
     <div class="panel">
-      <h2>Distribución por estado</h2>
+      <h2 id="donut-title">Distribución por estado</h2>
       <div class="chart-wrap"><canvas id="donut"></canvas></div>
     </div>
   </div>
 
   <div class="filters" id="filters"></div>
-  <div class="proj-grid" id="proj-grid"></div>
+  <div id="proj-grid"></div>
 </div>
 
 <footer id="footer"></footer>
 
 <script>
 const projects = [
-  {num:"01", name:"Dashboard OTB en Power BI", estado:"En Proceso", pct:94, dash:"dashboard_otb_v2.html"},
-  {num:"11", name:"Validación Precios por Volumen SAE", estado:"En Proceso", pct:null, dash:"dashboard_validacion_sae.html", note:"Diagnóstico en curso"},
-  {num:"12", name:"Configuración MRP: Material de Empaque", estado:"En Proceso", pct:88, dash:"dashboard_mrp_empaque.html"},
-  {num:"03", name:"Validar Pronósticos LAMBDA", estado:"Pendiente", pct:88, dash:"dashboard_lambda.html"},
-  {num:"08", name:"Planeación Agregada", estado:"Pendiente", pct:null, dash:null},
-  {num:"09", name:"Agente de OTB", estado:"Pendiente", pct:null, dash:null},
-  {num:"04", name:"Habilitación del Tablero de Elasticidad", estado:"En Pausa", pct:80, dash:"dashboard_elasticidad.html"},
-  {num:"10", name:"Planificación Empaque Navidad", estado:"Completado", pct:100, dash:"dashboard_empaque_navidad.html"},
-  {num:"02", name:"Bloqueo de SKUs Descontinuados", estado:"Completado", pct:100, dash:"dashboard_bloqueo_skus.html"},
-  {num:"05", name:"Precio por Volumen", estado:"Completado", pct:100, dash:"dashboard_precio_volumen.html"},
-  {num:"06", name:"Material de Empaque", estado:"Completado", pct:100, dash:null},
-  {num:"07", name:"Liquidaciones", estado:"Completado", pct:100, dash:null}
+  {num:"13", year:2026, name:"Motor de Planificación: Material de Empaque", estado:"En Proceso", pct:89, dash:"dashboard_motor_empaque.html"},
+  {num:"01", year:2026, name:"Dashboard OTB en Power BI", estado:"En Proceso", pct:100, dash:"dashboard_otb_v2.html"},
+  {num:"04", year:2026, name:"Habilitación del Tablero de Elasticidad", estado:"Pendiente", pct:80, dash:"dashboard_elasticidad.html"},
+  {num:"11", year:2026, name:"Validación Precios por Volumen SAE", estado:"Pendiente", pct:null, dash:"dashboard_validacion_sae.html", note:"Diagnóstico iniciado"},
+  {num:"12", year:2026, name:"Configuración MRP: Material de Empaque", estado:"Completado", pct:100, dash:"dashboard_mrp_empaque.html"},
+  {num:"10", year:2026, name:"Planificación Empaque Navidad", estado:"Completado", pct:100, dash:"dashboard_empaque_navidad.html"},
+  {num:"02", year:2026, name:"Bloqueo de SKUs Descontinuados", estado:"Completado", pct:100, dash:"dashboard_bloqueo_skus.html"},
+  {num:"03", year:2026, name:"Validar Pronósticos LAMBDA", estado:"Completado", pct:100, dash:"dashboard_lambda.html"},
+  {num:"05", year:2026, name:"Precio por Volumen", estado:"Completado", pct:100, dash:"dashboard_precio_volumen.html"},
+  {num:"06", year:2026, name:"Material de Empaque", estado:"Completado", pct:100, dash:null},
+  {num:"08", year:2025, name:"Planeación Agregada", estado:"Pendiente", pct:null, dash:null},
+  {num:"09", year:2025, name:"Agente de OTB", estado:"Pendiente", pct:null, dash:null, legend:"Depende de otro proyecto (David) para generar la data que se consumirá aquí."},
+  {num:"07", year:2025, name:"Liquidaciones", estado:"Completado", pct:100, dash:null}
 ];
+const years = [...new Set(projects.map(p=>p.year))].sort((a,b)=>b-a);
+const avgOf = list => list.length ? Math.round(list.reduce((a,p)=>a+(p.pct===null?0:p.pct),0)/list.length) : 0;
 
 const estColors = {Completado:"#1BA85D","En Proceso":"#C8970A","En Pausa":"#4B5BB8",Pendiente:"#C8C6BF"};
 let activeFilter = "Todos";
+let activeYear = String(years[0]);
+try{ const h=location.hash.replace('#',''); if(years.map(String).includes(h)) activeYear=h; }catch(e){}
+let donutChart = null;
+function setYear(y){ activeYear=String(y); try{ history.replaceState(null,'','#'+activeYear); }catch(e){} render(); }
 
 function render(){
-  const completado = projects.filter(p=>p.estado==="Completado").length;
-  const proceso = projects.filter(p=>p.estado==="En Proceso").length;
-  const pausa = projects.filter(p=>p.estado==="En Pausa").length;
-  const pendiente = projects.filter(p=>p.estado==="Pendiente").length;
+  const scope = projects.filter(p=>String(p.year)===activeYear);
+  const completado = scope.filter(p=>p.estado==="Completado").length;
+  const proceso = scope.filter(p=>p.estado==="En Proceso").length;
+  const pausa = scope.filter(p=>p.estado==="En Pausa").length;
+  const pendiente = scope.filter(p=>p.estado==="Pendiente").length;
 
-  const withPct = projects.map(p=>p.pct===null?0:p.pct);
-  const avg = Math.round(withPct.reduce((a,b)=>a+b,0)/projects.length);
+  const avg = avgOf(scope);
 
+  document.getElementById('year-toggle').innerHTML = years.map(y=>
+    `<button class="yt-btn ${String(y)===activeYear?'active':''}" data-y="${y}">${y}</button>`).join('');
+  document.querySelectorAll('.yt-btn').forEach(b=>b.onclick=()=>setYear(b.dataset.y));
+
+  document.getElementById('sum-title').textContent = `Avance del año ${activeYear}`;
+  document.getElementById('donut-title').textContent = `Distribución por estado · ${activeYear}`;
   document.getElementById('avg-pct').textContent = avg+'%';
+  document.getElementById('avg-label').textContent = `Promedio de avance (${scope.length} proyectos)`;
+  const dData=[completado,proceso,pausa,pendiente];
+  if(donutChart){ donutChart.data.datasets[0].data=dData; donutChart.update(); }
   document.getElementById('s-completado').textContent = completado;
   document.getElementById('s-proceso').textContent = proceso;
   document.getElementById('s-pausa').textContent = pausa;
@@ -128,8 +166,8 @@ function render(){
   ).join('');
   document.querySelectorAll('.filter-btn').forEach(b=>b.onclick=()=>{activeFilter=b.dataset.f; render();});
 
-  const shown = activeFilter==="Todos" ? projects : projects.filter(p=>p.estado===activeFilter);
-  document.getElementById('proj-grid').innerHTML = shown.map(p=>{
+  const shown = activeFilter==="Todos" ? scope : scope.filter(p=>p.estado===activeFilter);
+  const card = p=>{
     const badgeClass = p.estado.replace(' ','');
     let bottom;
     if(p.estado==="Completado"){
@@ -149,12 +187,28 @@ function render(){
         <span class="badge ${badgeClass}">${p.estado}</span>
       </div>
       <div class="progbar"><span style="width:${progWidth}%;background:${estColors[p.estado]}"></span></div>
+      ${p.legend?`<div class="proj-note">🔗 ${p.legend}</div>`:''}
       ${bottom}
+    </div>`;
+  };
+  document.getElementById('proj-grid').innerHTML = [Number(activeYear)].map(y=>{
+    const all = projects.filter(p=>p.year===y);
+    const vis = shown.filter(p=>p.year===y);
+    if(!vis.length) return '';
+    const a = avgOf(all);
+    return `<div class="year-block">
+      <div class="year-head">
+        <span class="year-title">Año ${y}</span>
+        <span class="year-meta">${all.length} proyectos · avance del año</span>
+        <div class="year-line"><span style="width:${a}%"></span></div>
+        <span class="year-pct">${a}%</span>
+      </div>
+      <div class="proj-grid">${vis.map(card).join('')}</div>
     </div>`;
   }).join('');
 }
 
-new Chart(document.getElementById('donut'), {
+donutChart = new Chart(document.getElementById('donut'), {
   type: 'doughnut',
   data: {
     labels: ['Completado','En Proceso','En Pausa','Pendiente'],
@@ -172,7 +226,7 @@ new Chart(document.getElementById('donut'), {
   options: { responsive:true, maintainAspectRatio:false, plugins:{legend:{position:'bottom', labels:{font:{family:'DM Sans'}}}} }
 });
 
-document.getElementById('footer').textContent = `Portal generado automáticamente el ${new Date().toLocaleDateString('es-GT',{day:'numeric',month:'long',year:'numeric'})} · 12 proyectos activos`;
+document.getElementById('footer').textContent = `Portal generado automáticamente el ${new Date().toLocaleDateString('es-GT',{day:'numeric',month:'long',year:'numeric'})}`;
 
 render();
 </script>

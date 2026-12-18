@@ -50,6 +50,8 @@
   .badge{font-size:11px;font-weight:700;padding:4px 10px;border-radius:6px;white-space:nowrap;}
   .badge.Completado{background:var(--verde-bg);color:var(--verde);}
   .badge.Pendiente{background:var(--gris-bg);color:#8A857C;}
+  .badge.Noaplica{background:var(--verde-bg);color:#5F8F74;border:1px dashed #9CCDB2;}
+  .na-note{font-size:12px;color:var(--muted);margin:-6px 0 14px;}
   .resp{font-size:12px;color:var(--muted);background:var(--azul-bg);padding:4px 10px;border-radius:6px;white-space:nowrap;}
   .miniprog{width:60px;height:6px;background:var(--gris-bg);border-radius:4px;overflow:hidden;}
   .miniprog span{display:block;height:100%;}
@@ -61,7 +63,7 @@
   <div class="logo">C</div>
   <div>
     <h1>Configuración MRP: Material de Empaque</h1>
-    <div class="sub">Pricing & BI · Cemaco Guatemala · Responsable: Erick Lopez</div>
+    <div class="sub">Pricing & BI · Cemaco Guatemala · Año 2026 · Responsable: Erick Lopez</div>
   </div>
   <a class="back-btn" href="portal_erick.html">← Portal</a>
 </div>
@@ -81,9 +83,9 @@
     </div>
     <div class="panel">
       <h2>Alertas activas</h2>
-      <div class="alert">✅ Pruebas de QA (tienda → B001 → proveedores) y validación con el especialista de SAP completadas; proceso configurado en PRD.</div>
-      <div class="alert">⏳ Siguiente: cargar vía Datos Maestros los atributos de los SKUs piloto (semana del 19-oct), luego correr pronósticos en PRD (26-oct) y el MRP con validación de resultados (2-nov).</div>
-      <div class="alert">📈 Avance actual: 88% (21/24 tareas) — antes 94% (15/16). Se agregaron 9 tareas y se eliminó "Automatizar punto de reorden y stock de seguridad (V2)".</div>
+      <div class="alert">✅ Proyecto completado: 100% (24/24). Antes 88% (21/24).</div>
+      <div class="alert">➖ Las 3 tareas finales quedan como No aplica: el pronóstico quedó fijado por día al crear el SKU y no se puede cambiar a mensual.</div>
+      <div class="alert">➡️ La planificación continúa en el proyecto 13, <a href="dashboard_motor_empaque.html" style="color:var(--azul);font-weight:700;">Motor de Planificación: Material de Empaque</a>.</div>
     </div>
   </div>
 
@@ -116,17 +118,17 @@ const tasks = [
   {name:"Realizar pruebas con el especialista de SAP de todo el flujo", resp:"Erick", estado:"Completado"},
   {name:"Realizar y llenar plantilla de carga de atributos para PRD", resp:"Erick", estado:"Completado"},
   {name:"Realizar configuraciones necesarias para que funcione el proceso en PRD", resp:"Erick", estado:"Completado"},
-  {name:"Cargar a través de Datos Maestros los atributos para los SKUs piloto", resp:"Erick", estado:"Pendiente"},
-  {name:"Correr pronósticos en PRD para pilotos", resp:"Erick", estado:"Pendiente"},
-  {name:"Correr el proceso de MRP y validar resultados", resp:"Erick", estado:"Pendiente"}
+  {name:"Cargar a través de Datos Maestros los atributos para los SKUs piloto", resp:"Erick", estado:"No aplica"},
+  {name:"Correr pronósticos en PRD para pilotos", resp:"Erick", estado:"No aplica"},
+  {name:"Correr el proceso de MRP y validar resultados", resp:"Erick", estado:"No aplica"}
 ];
 
-const colors = {Completado:"#1BA85D", "En Proceso":"#C8970A", Pendiente:"#C8C6BF"};
+const colors = {Completado:"#1BA85D", "No aplica":"#1BA85D", "En Proceso":"#C8970A", Pendiente:"#C8C6BF"};
 let activeFilter = "Todos";
 
 function render(){
   const total = tasks.length;
-  const completado = tasks.filter(t=>t.estado==="Completado").length;
+  const completado = tasks.filter(t=>t.estado==="Completado"||t.estado==="No aplica").length;
   const proceso = tasks.filter(t=>t.estado==="En Proceso").length;
   const pendiente = tasks.filter(t=>t.estado==="Pendiente").length;
 
@@ -144,9 +146,9 @@ function render(){
   document.querySelectorAll('.filter-btn').forEach(b=>b.onclick=()=>{activeFilter=b.dataset.f; render();});
   document.querySelectorAll('.card').forEach(c=>c.onclick=()=>{activeFilter=c.dataset.filter==="Todos"?"Todos":c.dataset.filter; render();});
 
-  const shown = activeFilter==="Todos" ? tasks : tasks.filter(t=>t.estado===activeFilter);
+  const shown = activeFilter==="Todos" ? tasks : tasks.filter(t=>t.estado===activeFilter || (activeFilter==="Completado" && t.estado==="No aplica"));
   document.getElementById('task-list').innerHTML = shown.map(t=>{
-    const pct = t.estado==="Completado"?100:(t.estado==="En Proceso"?50:0);
+    const pct = (t.estado==="Completado"||t.estado==="No aplica")?100:(t.estado==="En Proceso"?50:0);
     return `<div class="task">
       <span class="task-name">${t.name}</span>
       <span class="resp">${t.resp}</span>
@@ -164,7 +166,7 @@ new Chart(document.getElementById('donut'), {
   data: {
     labels: ['Completado','En Proceso','Pendiente'],
     datasets: [{
-      data: [tasks.filter(t=>t.estado==="Completado").length, tasks.filter(t=>t.estado==="En Proceso").length, tasks.filter(t=>t.estado==="Pendiente").length],
+      data: [tasks.filter(t=>t.estado==="Completado"||t.estado==="No aplica").length, tasks.filter(t=>t.estado==="En Proceso").length, tasks.filter(t=>t.estado==="Pendiente").length],
       backgroundColor: ['#1BA85D','#C8970A','#C8C6BF'],
       borderWidth: 0
     }]
